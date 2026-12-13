@@ -1,41 +1,22 @@
-# Warranty & Replacement Tracker
+# WarrantyVault - Assignment 2 (UI and Navigation)
 
-A simple purchase tracking application that helps users manage product warranties and replacement deadlines. It keeps purchase details and receipts organized and sends reminders before replacement or warranty periods expire.
+Flutter app for tracking purchase receipts and warranty / replacement deadlines.
+Group: Abdullah Gul (B24S0133CS040), Noor Eman (B24S0087CS048), Moaz Hasan (B24S0361CS032).
 
-## Features
+## Run
+1. Install Flutter and Android Studio, run `flutter doctor`.
+2. `git clone https://github.com/abdullahGul2k19/Warranty_vault.git`
+3. `cd Warranty_vault && flutter pub get`
+4. Start an emulator (or connect a phone) and run `flutter run`.
 
-- **Purchase Tracking:** Save item name, shop, price, and purchase date.
-- **Receipt Storage:** Upload receipt and warranty card images.
-- **Deadline Tracking:** Monitor replacement and warranty expiry dates.
-- **Notifications:** Get reminders before deadlines expire.
-- **Claim Pack:** View purchase details, shop information, and receipt together for easy warranty claims.
+No packages beyond Flutter are needed in this assignment. All data is dummy data (`lib/data/dummy_data.dart`).
 
-## Problem It Solves
+## Screens built (7 + dialog)
+1. Dashboard (start, Home tab)  2. Purchase List (search + filters)  3. Add / Edit Purchase (validation errors, date picker, live end-date preview)
+4. Purchase Details  5. Receipt Vault (+ full-size viewer)  6. Claim Pack  7. Settings  - plus the Delete confirmation dialog.
 
-Many shops in Pakistan offer limited replacement periods and short warranties on electronic products. People often forget expiry dates or lose their receipts, making it difficult to claim replacements or warranties.
-
-This application provides a simple solution by keeping all purchase records in one place and reminding users before their deadlines expire.
-
-## Target Users
-
-- University students
-- Laptop and mobile phone users
-- People purchasing electronic accessories
-- Anyone who wants to keep track of product warranties
-
-## Project Goal
-
-To make warranty management easier by helping users organize purchase records, save receipts, and avoid missing important replacement and warranty deadlines.
-
-## Future Improvements
-
-- Cloud backup and synchronization
-- Email and push notifications
-- Export warranty records as PDF
-- Warranty claim history
-- Search and filter purchases
-
----
-
-**Project Type:** Personal / Academic Project  
-**Country Focus:** Pakistan
+## Structure
+- `lib/theme/app_theme.dart` central colours, spacing, text styles, ThemeData
+- `lib/widgets/` shared components: AppButton, StatusPill, PurchaseCard, LabeledField, EmptyState, InfoRow/InfoCard, confirm dialog
+- `lib/navigation/` bottom tabs (`main_shell.dart`) and stack navigation helpers (`app_nav.dart`)
+- `lib/screens/`, `lib/models/`, `lib/data/`
