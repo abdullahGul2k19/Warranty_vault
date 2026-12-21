@@ -35,8 +35,7 @@ String daysLeftText(int left) {
   return '$left ${left == 1 ? 'day' : 'days'} left';
 }
 
-/// Sample purchase record (dummy data only). Dates are calculated with the
-/// rules from Assignment 1, section 3.4.
+/// One purchase record. Date rules are from Assignment 1, section 3.4.
 class Purchase {
   Purchase({
     required this.id,
@@ -47,9 +46,10 @@ class Purchase {
     required this.replacementDays,
     required this.warrantyMonths,
     this.receiptFile,
+    this.createdAt,
   });
 
-  final int id;
+  final int id; // 0 = not saved yet
   final String productName;
   final String shopName;
   final double price;
@@ -57,8 +57,33 @@ class Purchase {
   final int replacementDays;
   final int warrantyMonths;
   final String? receiptFile;
+  final DateTime? createdAt;
 
-  /// "Today" for the demo, so the sample data matches the wireframes.
+  Map<String, Object?> toMap() => {
+    if (id != 0) 'purchase_id': id,
+    'product_name': productName,
+    'shop_name': shopName,
+    'price': price,
+    'purchase_date': purchaseDate.toIso8601String().substring(0, 10),
+    'replacement_days': replacementDays,
+    'warranty_months': warrantyMonths,
+    'receipt_image_path': receiptFile,
+    'created_at': (createdAt ?? DateTime.now()).toIso8601String(),
+  };
+
+  factory Purchase.fromMap(Map<String, Object?> m) => Purchase(
+    id: m['purchase_id'] as int,
+    productName: m['product_name'] as String,
+    shopName: m['shop_name'] as String,
+    price: (m['price'] as num).toDouble(),
+    purchaseDate: DateTime.parse(m['purchase_date'] as String),
+    replacementDays: m['replacement_days'] as int,
+    warrantyMonths: m['warranty_months'] as int,
+    receiptFile: m['receipt_image_path'] as String?,
+    createdAt: DateTime.parse(m['created_at'] as String),
+  );
+
+  /// Still the demo date; replaced with the real date in a later step.
   static final DateTime demoToday = DateTime(2026, 11, 2);
 
   bool get hasReceipt => receiptFile != null;
@@ -72,14 +97,14 @@ class Purchase {
   }
 
   static Period makePeriod(DateTime end) {
-    final left = DateTime(end.year, end.month, end.day)
-        .difference(DateTime(demoToday.year, demoToday.month, demoToday.day))
+    final left = DateTime.utc(end.year, end.month, end.day)
+        .difference(DateTime.utc(demoToday.year, demoToday.month, demoToday.day))
         .inDays;
     final PurchaseStatus st = left < 0
         ? PurchaseStatus.expired
         : left <= AppSettings.warningDays.value
-            ? PurchaseStatus.endingSoon
-            : PurchaseStatus.active;
+        ? PurchaseStatus.endingSoon
+        : PurchaseStatus.active;
     return Period(end, left, st);
   }
 
