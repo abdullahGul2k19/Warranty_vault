@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import '../data/purchase_store.dart';
 import '../models/purchase.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/labeled_field.dart';
 
 /// Screen 3 - Add / Edit Purchase. FR01, FR03, FR05, FR06.
-/// Visual only: validation shows error states, nothing is saved (A3).
+/// Validates the form and saves to the SQLite database.
 class AddEditPurchaseScreen extends StatefulWidget {
   const AddEditPurchaseScreen({super.key, this.purchase});
   final Purchase? purchase; // null = add, otherwise edit
@@ -24,6 +25,7 @@ class _AddEditPurchaseScreenState extends State<AddEditPurchaseScreen> {
   late DateTime _date;
   String? _receiptName;
   Map<String, String> _errors = {};
+  bool _saving = false;
 
   bool get _isEdit => widget.purchase != null;
 
@@ -66,10 +68,11 @@ class _AddEditPurchaseScreenState extends State<AddEditPurchaseScreen> {
     }
   }
 
+  // Temporary placeholder. Real camera/gallery comes in the next step.
   void _fakePick(String source) {
     setState(() => _receiptName = 'receipt_sample.jpg');
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Sample image attached ($source). Real camera/gallery comes in Assignment 3.')),
+      SnackBar(content: Text('Sample image attached ($source). Real camera/gallery coming soon.')),
     );
   }
 
@@ -92,13 +95,33 @@ class _AddEditPurchaseScreenState extends State<AddEditPurchaseScreen> {
     return e.isEmpty;
   }
 
-  void _save() {
-    if (!_validate()) return;
+  Future<void> _save() async {
+    if (_saving || !_validate()) return;
+    _saving = true;
     final messenger = ScaffoldMessenger.of(context);
-    Navigator.pop(context);
-    messenger.showSnackBar(
-      SnackBar(content: Text(_isEdit ? 'Changes accepted (demo - saving comes in Assignment 3)' : 'Purchase accepted (demo - saving comes in Assignment 3)')),
-    );
+    final navigator = Navigator.of(context);
+    try {
+      await PurchaseStore.save(Purchase(
+        id: widget.purchase?.id ?? 0,
+        productName: _product.text.trim(),
+        shopName: _shop.text.trim(),
+        price: double.parse(_price.text.trim()),
+        purchaseDate: _date,
+        replacementDays: _intOrNull(_replacement.text)!,
+        warrantyMonths: _intOrNull(_warranty.text)!,
+        receiptFile: widget.purchase?.receiptFile, // real photo path comes in the camera step
+        createdAt: widget.purchase?.createdAt,
+      ));
+      navigator.pop();
+      messenger.showSnackBar(
+        SnackBar(content: Text(_isEdit ? 'Changes saved' : 'Purchase saved')),
+      );
+    } catch (_) {
+      _saving = false;
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Could not save. Please try again.')),
+      );
+    }
   }
 
   Widget _preview() {
@@ -123,14 +146,14 @@ class _AddEditPurchaseScreenState extends State<AddEditPurchaseScreen> {
       ),
       child: lines.isEmpty
           ? Text('Enter replacement days or warranty months to preview the end dates.',
-              style: AppText.caption.copyWith(color: AppColors.activeText))
+          style: AppText.caption.copyWith(color: AppColors.activeText))
           : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final l in lines)
-                  Text(l, style: AppText.bodyBold.copyWith(color: AppColors.activeText, fontSize: 13)),
-              ],
-            ),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final l in lines)
+            Text(l, style: AppText.bodyBold.copyWith(color: AppColors.activeText, fontSize: 13)),
+        ],
+      ),
     );
   }
 
@@ -214,13 +237,13 @@ class _AddEditPurchaseScreenState extends State<AddEditPurchaseScreen> {
             child: _receiptName == null
                 ? const Text('No photo attached (optional)', style: AppText.caption)
                 : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.image_outlined, color: AppColors.grey),
-                      const SizedBox(width: AppSpacing.s),
-                      Text(_receiptName!, style: AppText.body),
-                    ],
-                  ),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.image_outlined, color: AppColors.grey),
+                const SizedBox(width: AppSpacing.s),
+                Text(_receiptName!, style: AppText.body),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.l),
           AppButton(label: _isEdit ? 'Save Changes' : 'Save Purchase', onPressed: _save),
