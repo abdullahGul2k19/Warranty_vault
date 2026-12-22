@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../data/dummy_data.dart';
+import '../data/purchase_store.dart';
 import '../models/purchase.dart';
 import '../navigation/app_nav.dart';
 import '../theme/app_theme.dart';
@@ -11,47 +11,53 @@ class ReceiptVaultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final receipts = dummyPurchases.where((p) => p.hasReceipt).toList();
     return Scaffold(
       appBar: AppBar(title: const Text('Receipt Vault')),
-      body: receipts.isEmpty
-          ? const EmptyState(
-              icon: Icons.receipt_long_outlined,
-              title: 'No receipts yet',
-              message: 'Attach a photo when you add a purchase and it will appear here.')
-          : LayoutBuilder(
-              builder: (context, box) {
-                final columns = box.maxWidth > 600 ? 3 : 2; // small and large screens
-                return Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(AppSpacing.m, AppSpacing.m, AppSpacing.m, AppSpacing.s),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text('${receipts.length} receipts saved', style: AppText.section),
+      body: ListenableBuilder(
+        listenable: PurchaseStore.items,
+        builder: (context, _) {
+          final receipts = PurchaseStore.items.value.where((p) => p.hasReceipt).toList();
+          if (receipts.isEmpty) {
+            return const EmptyState(
+                icon: Icons.receipt_long_outlined,
+                title: 'No receipts yet',
+                message: 'Attach a photo when you add a purchase and it will appear here.');
+          }
+          return LayoutBuilder(
+            builder: (context, box) {
+              final columns = box.maxWidth > 600 ? 3 : 2; // small and large screens
+              return Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.m, AppSpacing.m, AppSpacing.m, AppSpacing.s),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text('${receipts.length} receipts saved', style: AppText.section),
+                    ),
+                  ),
+                  Expanded(
+                    child: GridView.builder(
+                      padding: const EdgeInsets.all(AppSpacing.m),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns,
+                        crossAxisSpacing: AppSpacing.m,
+                        mainAxisSpacing: AppSpacing.m,
+                        mainAxisExtent: 200,
                       ),
+                      itemCount: receipts.length,
+                      itemBuilder: (context, i) => _ReceiptTile(purchase: receipts[i]),
                     ),
-                    Expanded(
-                      child: GridView.builder(
-                        padding: const EdgeInsets.all(AppSpacing.m),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: columns,
-                          crossAxisSpacing: AppSpacing.m,
-                          mainAxisSpacing: AppSpacing.m,
-                          mainAxisExtent: 200,
-                        ),
-                        itemCount: receipts.length,
-                        itemBuilder: (context, i) => _ReceiptTile(purchase: receipts[i]),
-                      ),
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: AppSpacing.s),
-                      child: Text('Tap a receipt for full-size view', style: AppText.caption),
-                    ),
-                  ],
-                );
-              },
-            ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: AppSpacing.s),
+                    child: Text('Tap a receipt for full-size view', style: AppText.caption),
+                  ),
+                ],
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }
