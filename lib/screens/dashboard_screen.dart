@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/app_settings.dart';
-import '../data/dummy_data.dart';
+import '../data/purchase_store.dart';
 import '../models/purchase.dart';
 import '../navigation/app_nav.dart';
 import '../theme/app_theme.dart';
@@ -16,11 +16,12 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('WarrantyVault')),
-      body: ValueListenableBuilder<int>(
-        valueListenable: AppSettings.warningDays,
-        builder: (context, _, __) {
-          int count(PurchaseStatus s) => dummyPurchases.where((p) => p.status == s).length;
-          final recent = ([...dummyPurchases]..sort((a, b) => b.purchaseDate.compareTo(a.purchaseDate)))
+      body: ListenableBuilder(
+        listenable: Listenable.merge([PurchaseStore.items, AppSettings.warningDays]),
+        builder: (context, _) {
+          final all = PurchaseStore.items.value;
+          int count(PurchaseStatus s) => all.where((p) => p.status == s).length;
+          final recent = ([...all]..sort((a, b) => b.purchaseDate.compareTo(a.purchaseDate)))
               .take(2)
               .toList();
           return ListView(
@@ -43,6 +44,11 @@ class DashboardScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.l),
               const Text('Recent purchases', style: AppText.section),
               const SizedBox(height: AppSpacing.s),
+              if (recent.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: AppSpacing.m),
+                  child: Text('No purchases yet. Tap + to add your first one.', style: AppText.caption),
+                ),
               for (final p in recent)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.s),
