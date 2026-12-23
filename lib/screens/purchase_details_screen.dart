@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../data/app_settings.dart';
+import '../data/purchase_store.dart';
 import '../models/purchase.dart';
 import '../navigation/app_nav.dart';
 import '../theme/app_theme.dart';
@@ -8,33 +10,45 @@ import '../widgets/info_row.dart';
 import '../widgets/status_pill.dart';
 
 /// Screen 4 - Purchase Details. FR02, FR04, FR06.
+/// Reads the latest record from the database so edits show immediately.
 class PurchaseDetailsScreen extends StatelessWidget {
   const PurchaseDetailsScreen({super.key, required this.purchase});
   final Purchase purchase;
 
-  Future<void> _delete(BuildContext context) async {
+  Future<void> _delete(BuildContext context, Purchase p) async {
     final ok = await showConfirmDialog(
       context,
       title: 'Delete this purchase?',
-      message: '${purchase.productName} and its receipt link will be removed. This cannot be undone.',
+      message: '${p.productName} and its receipt link will be removed. This cannot be undone.',
     );
     if (ok && context.mounted) {
       final messenger = ScaffoldMessenger.of(context);
       Navigator.pop(context); // back to the list
-      messenger.showSnackBar(const SnackBar(content: Text('Deleted (demo - real delete comes in Assignment 3)')));
+      await PurchaseStore.delete(p.id);
+      messenger.showSnackBar(const SnackBar(content: Text('Purchase deleted')));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final p = purchase;
+    return ListenableBuilder(
+      listenable: Listenable.merge([PurchaseStore.items, AppSettings.warningDays]),
+      builder: (context, _) {
+        final matches = PurchaseStore.items.value.where((x) => x.id == purchase.id);
+        final p = matches.isEmpty ? purchase : matches.first;
+        return _body(context, p);
+      },
+    );
+  }
+
+  Widget _body(BuildContext context, Purchase p) {
     final white = TextButton.styleFrom(foregroundColor: Colors.white, minimumSize: const Size(48, 48));
     return Scaffold(
       appBar: AppBar(
         title: const Text('Purchase Details'),
         actions: [
           TextButton(style: white, onPressed: () => AppNav.toAddEdit(context, purchase: p), child: const Text('Edit')),
-          TextButton(style: white, onPressed: () => _delete(context), child: const Text('Delete')),
+          TextButton(style: white, onPressed: () => _delete(context, p), child: const Text('Delete')),
         ],
       ),
       body: ListView(
@@ -110,7 +124,9 @@ class PurchaseDetailsScreen extends StatelessWidget {
           AppButton(label: 'Open Claim Pack', onPressed: () => AppNav.toClaimPack(context, p)),
           const SizedBox(height: AppSpacing.s),
           AppButton(
-              label: 'Delete purchase', type: AppButtonType.destructiveText, onPressed: () => _delete(context)),
+              label: 'Delete purchase',
+              type: AppButtonType.destructiveText,
+              onPressed: () => _delete(context, p)),
         ],
       ),
     );
