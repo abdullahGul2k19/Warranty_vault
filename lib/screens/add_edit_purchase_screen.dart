@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+import '../data/image_service.dart';
 import '../data/purchase_store.dart';
 import '../models/purchase.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/labeled_field.dart';
+import '../widgets/receipt_image.dart';
 
 /// Screen 3 - Add / Edit Purchase. FR01, FR03, FR05, FR06.
-/// Validates the form and saves to the SQLite database.
 class AddEditPurchaseScreen extends StatefulWidget {
   const AddEditPurchaseScreen({super.key, this.purchase});
   final Purchase? purchase; // null = add, otherwise edit
@@ -23,7 +26,7 @@ class _AddEditPurchaseScreenState extends State<AddEditPurchaseScreen> {
   late final TextEditingController _warranty;
   late final TextEditingController _dateText;
   late DateTime _date;
-  String? _receiptName;
+  String? _receiptPath;
   Map<String, String> _errors = {};
   bool _saving = false;
 
@@ -40,7 +43,7 @@ class _AddEditPurchaseScreenState extends State<AddEditPurchaseScreen> {
     _warranty = TextEditingController(text: p == null ? '' : '${p.warrantyMonths}');
     _date = p?.purchaseDate ?? Purchase.demoToday;
     _dateText = TextEditingController(text: formatDate(_date));
-    _receiptName = p?.receiptFile;
+    _receiptPath = p?.receiptFile;
   }
 
   @override
@@ -68,12 +71,25 @@ class _AddEditPurchaseScreenState extends State<AddEditPurchaseScreen> {
     }
   }
 
-  // Temporary placeholder. Real camera/gallery comes in the next step.
-  void _fakePick(String source) {
-    setState(() => _receiptName = 'receipt_sample.jpg');
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Sample image attached ($source). Real camera/gallery coming soon.')),
-    );
+  /// FR05: camera or gallery. Denied permission or any failure shows a
+  /// message instead of crashing.
+  Future<void> _pick(ImageSource source) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final saved = await ImageService.pickAndSave(source);
+      if (saved != null && mounted) setState(() => _receiptPath = saved);
+    } on PlatformException catch (e) {
+      final denied = e.code.contains('denied');
+      messenger.showSnackBar(SnackBar(
+        content: Text(denied
+            ? 'Permission denied. Allow access in phone settings, or use the other option.'
+            : 'Could not get the photo. Please try again.'),
+      ));
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Could not get the photo. Please try again.')),
+      );
+    }
   }
 
   /// Rules from Assignment 1, NFR04.
@@ -109,9 +125,11 @@ class _AddEditPurchaseScreenState extends State<AddEditPurchaseScreen> {
         purchaseDate: _date,
         replacementDays: _intOrNull(_replacement.text)!,
         warrantyMonths: _intOrNull(_warranty.text)!,
-        receiptFile: widget.purchase?.receiptFile, // real photo path comes in the camera step
+        receiptFile: _receiptPath,
         createdAt: widget.purchase?.createdAt,
       ));
+      final old = widget.purchase?.receiptFile;
+      if (old != null && old != _receiptPath) await ImageService.deleteFile(old);
       navigator.pop();
       messenger.showSnackBar(
         SnackBar(content: Text(_isEdit ? 'Changes saved' : 'Purchase saved')),
@@ -220,31 +238,39 @@ class _AddEditPurchaseScreenState extends State<AddEditPurchaseScreen> {
           const SizedBox(height: 4),
           Row(
             children: [
-              Expanded(child: AppButton(label: 'Camera', type: AppButtonType.secondary, onPressed: () => _fakePick('camera'))),
+              Expanded(
+                  child: AppButton(
+                      label: 'Camera',
+                      type: AppButtonType.secondary,
+                      onPressed: () => _pick(ImageSource.camera))),
               const SizedBox(width: AppSpacing.s),
-              Expanded(child: AppButton(label: 'Gallery', type: AppButtonType.secondary, onPressed: () => _fakePick('gallery'))),
+              Expanded(
+                  child: AppButton(
+                      label: 'Gallery',
+                      type: AppButtonType.secondary,
+                      onPressed: () => _pick(ImageSource.gallery))),
             ],
           ),
           const SizedBox(height: AppSpacing.s),
           Container(
-            height: 96,
+            height: 160,
+            clipBehavior: Clip.antiAlias,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: AppColors.thumbBg,
               borderRadius: BorderRadius.circular(AppSizes.radius),
               border: Border.all(color: AppColors.border),
             ),
-            child: _receiptName == null
+            child: _receiptPath == null
                 ? const Text('No photo attached (optional)', style: AppText.caption)
-                : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.image_outlined, color: AppColors.grey),
-                const SizedBox(width: AppSpacing.s),
-                Text(_receiptName!, style: AppText.body),
-              ],
-            ),
+                : SizedBox.expand(child: ReceiptImage(path: _receiptPath, fit: BoxFit.contain)),
           ),
+          if (_receiptPath != null)
+            AppButton(
+              label: 'Remove photo',
+              type: AppButtonType.destructiveText,
+              onPressed: () => setState(() => _receiptPath = null),
+            ),
           const SizedBox(height: AppSpacing.l),
           AppButton(label: _isEdit ? 'Save Changes' : 'Save Purchase', onPressed: _save),
         ],
