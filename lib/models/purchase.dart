@@ -84,7 +84,7 @@ class Purchase {
   );
 
   /// Still the demo date; replaced with the real date in a later step.
-  static final DateTime demoToday = DateTime(2026, 11, 2);
+  static DateTime get demoToday => DateTime.now();
 
   bool get hasReceipt => receiptFile != null;
 
