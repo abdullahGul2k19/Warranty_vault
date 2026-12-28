@@ -4,6 +4,7 @@ import '../models/purchase.dart';
 import '../navigation/app_nav.dart';
 import '../theme/app_theme.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/receipt_image.dart';
 
 /// Screen 5 - Receipt Vault (thumbnail grid). FR08.
 class ReceiptVaultScreen extends StatelessWidget {
@@ -85,8 +86,9 @@ class _ReceiptTile extends StatelessWidget {
               Expanded(
                 child: Container(
                   width: double.infinity,
+                  clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(color: AppColors.thumbBg, borderRadius: BorderRadius.circular(8)),
-                  child: const Icon(Icons.receipt_long_outlined, size: 40, color: AppColors.grey),
+                  child: ReceiptImage(path: purchase.receiptFile),
                 ),
               ),
               const SizedBox(height: AppSpacing.s),
