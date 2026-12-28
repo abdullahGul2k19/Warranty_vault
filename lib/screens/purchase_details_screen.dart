@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/app_settings.dart';
+import '../data/image_service.dart';
 import '../data/purchase_store.dart';
 import '../models/purchase.dart';
 import '../navigation/app_nav.dart';
@@ -7,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/info_row.dart';
+import '../widgets/receipt_image.dart';
 import '../widgets/status_pill.dart';
 
 /// Screen 4 - Purchase Details. FR02, FR04, FR06.
@@ -25,6 +27,7 @@ class PurchaseDetailsScreen extends StatelessWidget {
       final messenger = ScaffoldMessenger.of(context);
       Navigator.pop(context); // back to the list
       await PurchaseStore.delete(p.id);
+      await ImageService.deleteFile(p.receiptFile);
       messenger.showSnackBar(const SnackBar(content: Text('Purchase deleted')));
     }
   }
@@ -94,12 +97,16 @@ class PurchaseDetailsScreen extends StatelessWidget {
           InfoCard(
             child: Row(
               children: [
-                Container(
-                  width: 48,
-                  height: 56,
-                  decoration: BoxDecoration(color: AppColors.thumbBg, borderRadius: BorderRadius.circular(8)),
-                  child: Icon(p.hasReceipt ? Icons.receipt_long_outlined : Icons.image_not_supported_outlined,
-                      color: AppColors.grey),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: SizedBox(
+                    width: 48,
+                    height: 56,
+                    child: ColoredBox(
+                      color: AppColors.thumbBg,
+                      child: ReceiptImage(path: p.receiptFile, iconSize: 24),
+                    ),
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.m),
                 Expanded(
@@ -107,7 +114,8 @@ class PurchaseDetailsScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(p.hasReceipt ? 'Receipt attached' : 'No receipt attached', style: AppText.bodyBold),
-                      Text(p.hasReceipt ? p.receiptFile! : 'Edit this purchase to add a photo.', style: AppText.caption),
+                      Text(p.hasReceipt ? 'Photo saved on this device' : 'Edit this purchase to add a photo.',
+                          style: AppText.caption),
                     ],
                   ),
                 ),
