@@ -3,6 +3,7 @@ import '../models/purchase.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/info_row.dart';
+import '../widgets/receipt_image.dart';
 import '../widgets/status_pill.dart';
 
 /// Screen 6 - Claim Pack (summary to show at the shop). FR07.
@@ -76,20 +77,14 @@ class ClaimPackScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.s),
           Container(
             height: 180,
-            alignment: Alignment.center,
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: AppColors.thumbBg,
               borderRadius: BorderRadius.circular(AppSizes.radius),
               border: Border.all(color: AppColors.border),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(p.hasReceipt ? Icons.receipt_long_outlined : Icons.image_not_supported_outlined,
-                    size: 40, color: AppColors.grey),
-                const SizedBox(height: 4),
-                Text(p.hasReceipt ? p.receiptFile! : 'No receipt attached', style: AppText.caption),
-              ],
+            child: SizedBox.expand(
+              child: ReceiptImage(path: p.receiptFile, fit: BoxFit.contain),
             ),
           ),
           const SizedBox(height: AppSpacing.s),
