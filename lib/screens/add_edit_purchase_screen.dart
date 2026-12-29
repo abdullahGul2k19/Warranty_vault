@@ -38,7 +38,7 @@ class _AddEditPurchaseScreenState extends State<AddEditPurchaseScreen> {
     final p = widget.purchase;
     _product = TextEditingController(text: p?.productName ?? '');
     _shop = TextEditingController(text: p?.shopName ?? '');
-    _price = TextEditingController(text: p == null ? '' : p.price.toStringAsFixed(0));
+    _price = TextEditingController(text: p == null ? '' : _priceText(p.price));
     _replacement = TextEditingController(text: p == null ? '' : '${p.replacementDays}');
     _warranty = TextEditingController(text: p == null ? '' : '${p.warrantyMonths}');
     _date = p?.purchaseDate ?? Purchase.demoToday;
@@ -54,14 +54,18 @@ class _AddEditPurchaseScreenState extends State<AddEditPurchaseScreen> {
     super.dispose();
   }
 
+  /// Keeps decimals (for example 2999.5) so editing never changes the price.
+  String _priceText(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
+
   int? _intOrNull(String t) => t.trim().isEmpty ? 0 : int.tryParse(t.trim());
 
   Future<void> _pickDate() async {
+    final today = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: _date,
+      initialDate: _date.isAfter(today) ? today : _date,
       firstDate: DateTime(2015),
-      lastDate: DateTime(2035),
+      lastDate: today,
     );
     if (picked != null) {
       setState(() {
