@@ -117,7 +117,7 @@ class _AddEditPurchaseScreenState extends State<AddEditPurchaseScreen> {
 
   Future<void> _save() async {
     if (_saving || !_validate()) return;
-    _saving = true;
+    setState(() => _saving = true);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     try {
@@ -139,7 +139,7 @@ class _AddEditPurchaseScreenState extends State<AddEditPurchaseScreen> {
         SnackBar(content: Text(_isEdit ? 'Changes saved' : 'Purchase saved')),
       );
     } catch (_) {
-      _saving = false;
+      if (mounted) setState(() => _saving = false);
       messenger.showSnackBar(
         const SnackBar(content: Text('Could not save. Please try again.')),
       );
@@ -276,7 +276,10 @@ class _AddEditPurchaseScreenState extends State<AddEditPurchaseScreen> {
               onPressed: () => setState(() => _receiptPath = null),
             ),
           const SizedBox(height: AppSpacing.l),
-          AppButton(label: _isEdit ? 'Save Changes' : 'Save Purchase', onPressed: _save),
+          AppButton(
+            label: _saving ? 'Saving...' : (_isEdit ? 'Save Changes' : 'Save Purchase'),
+            onPressed: _saving ? null : _save,
+          ),
         ],
       ),
     );
