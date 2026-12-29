@@ -26,8 +26,11 @@ const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 
 
 String formatDate(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
 
-String formatPrice(double v) =>
-    'Rs. ${v.toStringAsFixed(0).replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ',')}';
+String formatPrice(double v) {
+  final parts = v.toStringAsFixed(2).split('.');
+  final whole = parts[0].replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ',');
+  return parts[1] == '00' ? 'Rs. $whole' : 'Rs. $whole.${parts[1]}';
+}
 
 String daysLeftText(int left) {
   if (left < 0) return 'Ended ${-left} ${-left == 1 ? 'day' : 'days'} ago';
