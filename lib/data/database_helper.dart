@@ -46,4 +46,20 @@ class DatabaseHelper {
       .delete('purchases', where: 'purchase_id = ?', whereArgs: [id]);
 
   Future<int> deleteAll() async => (await database).delete('purchases');
+
+  /// Settings: the ending-soon warning threshold (FR12).
+  Future<int> getWarningDays() async {
+    final rows = await (await database)
+        .query('settings', where: 'key = ?', whereArgs: ['warning_days']);
+    if (rows.isEmpty) return 7;
+    return int.tryParse(rows.first['value'] as String) ?? 7;
+  }
+
+  Future<void> setWarningDays(int days) async {
+    await (await database).insert(
+      'settings',
+      {'key': 'warning_days', 'value': '$days'},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
 }
