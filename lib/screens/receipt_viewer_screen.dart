@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import '../models/purchase.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
+import '../widgets/receipt_image.dart';
 import 'purchase_details_screen.dart';
 
-/// Screen 5b - full-size receipt with pinch-to-zoom (placeholder image).
+/// Screen 5b - full-size receipt photo with pinch-to-zoom.
 class ReceiptViewerScreen extends StatelessWidget {
   const ReceiptViewerScreen({super.key, required this.purchase, this.fromDetails = false});
   final Purchase purchase;
@@ -33,37 +34,7 @@ class ReceiptViewerScreen extends StatelessWidget {
                 minScale: 1,
                 maxScale: 4,
                 child: Center(
-                  child: Container(
-                    margin: const EdgeInsets.all(AppSpacing.m),
-                    constraints: const BoxConstraints(maxWidth: 360),
-                    padding: const EdgeInsets.all(AppSpacing.l),
-                    color: AppColors.paper,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(p.shopName.toUpperCase(),
-                            textAlign: TextAlign.center,
-                            style: AppText.section.copyWith(fontWeight: FontWeight.w700)),
-                        const Text('Main Market', style: AppText.caption),
-                        const Divider(height: AppSpacing.l),
-                        Row(
-                          children: [
-                            Expanded(child: Text(p.productName, style: AppText.body)),
-                            Text(formatPrice(p.price), style: AppText.body),
-                          ],
-                        ),
-                        const Divider(height: AppSpacing.l),
-                        Row(
-                          children: [
-                            const Expanded(child: Text('TOTAL', style: AppText.bodyBold)),
-                            Text(formatPrice(p.price), style: AppText.bodyBold),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.m),
-                        Text(formatDate(p.purchaseDate), style: AppText.caption),
-                      ],
-                    ),
-                  ),
+                  child: ReceiptImage(path: p.receiptFile, fit: BoxFit.contain, iconSize: 80),
                 ),
               ),
             ),

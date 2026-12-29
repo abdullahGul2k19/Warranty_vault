@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import '../data/app_settings.dart';
+import '../data/purchase_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/info_row.dart';
 
-/// Screen 7 - Settings. FR12 (UI only; values are not saved yet).
+/// Screen 7 - Settings. FR12. The threshold is saved in the database.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   Widget _heading(String t) => Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.m, bottom: AppSpacing.s),
-        child: Text(t, style: AppText.caption.copyWith(fontWeight: FontWeight.w500)),
-      );
+    padding: const EdgeInsets.only(top: AppSpacing.m, bottom: AppSpacing.s),
+    child: Text(t, style: AppText.caption.copyWith(fontWeight: FontWeight.w500)),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -38,13 +39,13 @@ class SettingsScreen extends StatelessWidget {
                   IconButton(
                     tooltip: 'Decrease',
                     icon: const Icon(Icons.remove),
-                    onPressed: days > 1 ? () => AppSettings.warningDays.value = days - 1 : null,
+                    onPressed: days > 1 ? () => AppSettings.setWarningDays(days - 1) : null,
                   ),
                   Text('$days d', style: AppText.bodyBold),
                   IconButton(
                     tooltip: 'Increase',
                     icon: const Icon(Icons.add),
-                    onPressed: days < 30 ? () => AppSettings.warningDays.value = days + 1 : null,
+                    onPressed: days < 30 ? () => AppSettings.setWarningDays(days + 1) : null,
                   ),
                 ],
               ),
@@ -91,8 +92,9 @@ class SettingsScreen extends StatelessWidget {
                   confirmLabel: 'Delete all',
                 );
                 if (ok && context.mounted) {
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(const SnackBar(content: Text('Demo only - nothing was deleted')));
+                  final messenger = ScaffoldMessenger.of(context);
+                  await PurchaseStore.deleteAll();
+                  messenger.showSnackBar(const SnackBar(content: Text('All data deleted')));
                 }
               },
               child: const SizedBox(

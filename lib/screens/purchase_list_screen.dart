@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/app_settings.dart';
-import '../data/dummy_data.dart';
+import '../data/purchase_store.dart';
 import '../models/purchase.dart';
 import '../navigation/app_nav.dart';
 import '../theme/app_theme.dart';
@@ -49,11 +49,12 @@ class _PurchaseListScreenState extends State<PurchaseListScreen> {
         onPressed: () => AppNav.toAddEdit(context),
         child: const Icon(Icons.add),
       ),
-      body: ValueListenableBuilder<int>(
-        valueListenable: AppSettings.warningDays,
-        builder: (context, _, __) {
+      body: ListenableBuilder(
+        listenable: Listenable.merge([PurchaseStore.items, AppSettings.warningDays]),
+        builder: (context, _) {
+          final all = PurchaseStore.items.value;
           final q = _search.text.trim().toLowerCase();
-          final items = dummyPurchases.where((p) {
+          final items = all.where((p) {
             final matchesText = q.isEmpty ||
                 p.productName.toLowerCase().contains(q) ||
                 p.shopName.toLowerCase().contains(q);
@@ -94,18 +95,18 @@ class _PurchaseListScreenState extends State<PurchaseListScreen> {
               Expanded(
                 child: items.isEmpty
                     ? EmptyState(
-                        icon: Icons.inventory_2_outlined,
-                        title: 'No purchases found',
-                        message: dummyPurchases.isEmpty
-                            ? 'No purchases yet. Tap + to add your first one.'
-                            : 'Try a different search or filter.')
+                    icon: Icons.inventory_2_outlined,
+                    title: 'No purchases found',
+                    message: all.isEmpty
+                        ? 'No purchases yet. Tap + to add your first one.'
+                        : 'Try a different search or filter.')
                     : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(AppSpacing.m, 0, AppSpacing.m, 88),
-                        itemCount: items.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.s),
-                        itemBuilder: (context, i) =>
-                            PurchaseCard(purchase: items[i], onTap: () => AppNav.toDetails(context, items[i])),
-                      ),
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.m, 0, AppSpacing.m, 88),
+                  itemCount: items.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.s),
+                  itemBuilder: (context, i) =>
+                      PurchaseCard(purchase: items[i], onTap: () => AppNav.toDetails(context, items[i])),
+                ),
               ),
             ],
           );
