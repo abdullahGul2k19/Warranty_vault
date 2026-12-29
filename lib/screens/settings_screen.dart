@@ -51,23 +51,6 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ),
-          _heading('DISPLAY'),
-          InfoCard(
-            child: InkWell(
-              onTap: () => ScaffoldMessenger.of(context)
-                  .showSnackBar(const SnackBar(content: Text('Date format options come in a later assignment'))),
-              child: const SizedBox(
-                height: AppSizes.minTouch,
-                child: Row(
-                  children: [
-                    Expanded(child: Text('Date format', style: AppText.bodyBold)),
-                    Text('28 Oct 2026', style: TextStyle(fontSize: 15, color: AppColors.teal)),
-                    Icon(Icons.chevron_right, color: AppColors.teal),
-                  ],
-                ),
-              ),
-            ),
-          ),
           _heading('ABOUT'),
           const InfoCard(
             child: Column(
