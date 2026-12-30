@@ -13,16 +13,20 @@ void main() {
   });
 
   testWidgets('Saving an empty Add form shows validation messages', (tester) async {
+    // A tall virtual screen so the whole form is visible without scrolling.
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
     await tester.pumpWidget(app());
     await tester.tap(find.text('+ Add Purchase'));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(find.text('Save Purchase'), 300);
     await tester.tap(find.text('Save Purchase'));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(find.text('Product name is required'), -300);
     expect(find.text('Product name is required'), findsOneWidget);
     expect(find.text('Shop name is required'), findsOneWidget);
+    expect(find.text('Enter a price of 0 or more'), findsOneWidget);
   });
 }
